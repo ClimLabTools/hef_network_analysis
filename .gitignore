@@ -1,0 +1,30 @@
+# ---- data: published on Zenodo, not in git (only the README of each folder is kept)
+data/input/*
+!data/input/README.md
+data/processed/*
+!data/processed/README.md
+data/products/*
+!data/products/README.md
+zenodo/
+scripts/08_package_zenodo.py
+*.nc
+*.h5
+*.npy
+*.npz
+
+# ---- outputs: PDF figures and tables are kept, PNG previews are not
+figures/png/
+
+# ---- development and test files
+dev/
+
+# ---- Python, editors, OS
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store

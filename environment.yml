@@ -1,0 +1,19 @@
+name: hefnet
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - netcdf4
+  - python-igraph
+  - pyyaml
+  - matplotlib
+  - tqdm
+  - networkx
+  - cmcrameri
+  - pip
+  - pip:
+      - -e .

@@ -1,0 +1,77 @@
+# Central configuration for the Hintereisferner network analysis.
+# All paths are relative to the repository root.
+
+paths:
+  input: data/input            # Zenodo record A (model output, external parameters, stations)
+  processed: data/processed    # intermediate files (anomalies, networks, edge lists)
+  products: data/products      # Zenodo record B (derived fields and indicators)
+  figures: figures
+  tables: tables
+
+input_files:
+  temperature: ICON_LES_SSP370_{tag}_t5m_latlon_100x100.nc   # variable t_5m (time, lat, lon)
+  extpar: ExtParam_ICON_SSP370_latlon_100x100.nc             # topo, ice_<tag>
+  stations: HEF_station_coords.csv                           # Name, Elev, Lat, Lon
+
+# Experiment name used in the manuscript -> file tag of the ICON-LES output.
+# All experiments use identical atmospheric forcing; only the glacier extent differs.
+experiments:
+  Current: "2030"
+  Exp2040: "2040"
+  Exp2050: "2050"
+  Exp2075: "2075"
+  No_Ice: "NO_ICE"
+
+preprocessing:
+  skip_hours: 49        # first output step + 48 h spin-up are discarded
+  window_hours: 120     # 5-day windows; incomplete trailing windows are dropped
+
+network:
+  edge_density: 0.05    # fraction of node pairs connected in each window (95th percentile of |R|)
+
+grid:
+  domain_area_km2: 237.622   # area of the 100 x 100 model domain; pixel area = domain_area / 10000
+
+analysis:
+  glacier_threshold: 0.5        # ice fraction above which a grid point counts as glacier (Current mask)
+  elevation_band_m: 250         # width of the elevation bands
+  footprint_persistence: 0.4    # P >= 0.4: edge present in at least 2 of 5 windows
+  bc_hotspot_percentile: 95     # hotspots: mean BC* above this percentile of the experiment
+  terminus_radius: 5            # grid points (~0.8 km) around the lowest ice-covered grid point of a tongue
+  termini:                      # (row, col) of the lowest ice-covered grid point in Current
+    Hintereisferner: [61, 62]
+    Kesselwandferner: [75, 70]
+  bc_control_distance: 15       # reference grid points: > 15 grid points from the Current glacier
+  lake:                         # lake in the south-east corner, unrelated to glacier retreat
+    max_elevation: 1690         # lake grid points: elevation below this, row < 15, col > 65
+    buffer: 3                   # grid points added around the lake ...
+    buffer_max_elevation: 1800  # ... if below this elevation
+
+# Stations along the Hintereisferner flowline.
+# Manuscript name -> name in the station file (coordinates taken from that file).
+stations:
+  S245: A245
+  S267: A267
+  S285: D285
+  S316: D316
+
+robustness:
+  seed: 42                 # bootstrap uses seed, null model seed + 1
+  bootstrap_replicates: 50
+  bootstrap_block_hours: 24
+  null_surrogates: 30
+  decay_pairs: 300000      # random grid-point pairs for the correlation-distance fit
+  decay_bins: 40
+  elevation_bands: [2500, 2750, 3000, 3250, 3500]   # bands for the high-degree share
+
+# Metadata of the Zenodo records (used when packaging the records; not needed for the analysis)
+metadata:
+  creators: "Alexander Georgi, Malte Springer, Norbert Marwan, Tobias Sauter"
+  institution: "Department of Geography, Kiel University, Germany"
+  contact: "georgi@geographie.uni-kiel.de"
+  license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  references: "Georgi, A., Springer, M., Marwan, N., and Sauter, T.: Glacier retreat reorganizes near-surface temperature variability in an alpine valley: a network analysis of large-eddy simulations at Hintereisferner, Austria, submitted to Weather and Climate Dynamics"
+  source: "ICON-LES v2024.10, 51 m, remapped (CDO remapcon) to a 100 x 100 lat/lon grid; correlation networks computed with the hef_network_analysis code"
+  doi_inputs: "10.5281/zenodo.XXXXXXX"     # fill in after reserving the DOI on Zenodo
+  doi_products: "10.5281/zenodo.XXXXXXX"
+  doi_code: "10.5281/zenodo.XXXXXXX"

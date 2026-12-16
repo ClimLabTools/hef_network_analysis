@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hefnet"
+version = "0.1.0"
+description = "Correlation networks of near-surface temperature over a retreating glacier (Hintereisferner, ICON-LES)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
