@@ -53,6 +53,7 @@ preferred-citation:
   authors:
     - family-names: Georgi
       given-names: Alexander
+      orcid: "https://orcid.org/0009-0000-9465-6761"
     - family-names: Springer
       given-names: Malte
     - family-names: Marwan

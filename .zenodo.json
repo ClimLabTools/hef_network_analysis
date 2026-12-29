@@ -22,9 +22,24 @@
     "Python"
   ],
   "related_identifiers": [
-    {"identifier": "10.5281/zenodo.25697695", "relation": "requires", "resource_type": "dataset", "scheme": "doi"},
-    {"identifier": "10.5281/zenodo.25697996", "relation": "compiles", "resource_type": "dataset", "scheme": "doi"},
-    {"identifier": "10.5281/zenodo.24225500", "relation": "references", "resource_type": "dataset", "scheme": "doi"}
+    {
+      "identifier": "10.5281/zenodo.25697695",
+      "relation": "requires",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25697996",
+      "relation": "compiles",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24225500",
+      "relation": "references",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
   ],
   "notes": "Funded by a DFG-FWF WEAVE grant (DFG grant agreement no. 543257843; FWF grant DOI 10.55776/PIN1775223). Simulations used resources of the Deutsches Klimarechenzentrum (DKRZ), project 1461 (Glacier Space)."
 }
