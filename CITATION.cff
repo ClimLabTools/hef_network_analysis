@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article (preferred citation) and the archived code record."
+type: software
+title: "hef_network_analysis: correlation networks of near-surface air temperature over a retreating glacier"
+abstract: >-
+  Python code to reproduce all results, figures and tables of Georgi et al. (submitted to
+  Weather and Climate Dynamics) from the ICON-LES input data: preprocessing of the hourly
+  temperature into five 120-h windows of anomalies, correlation networks, network measures
+  (degree, clustering coefficient, betweenness centrality), coherence footprints of four
+  flowline stations, robustness tests (moving-block bootstrap, distance-only null model,
+  Spearman networks), the tables, every data-derived number of the text, and the figures.
+authors:
+  - family-names: Georgi
+    given-names: Alexander
+    affiliation: "Department of Geography, Kiel University, Germany"
+    orcid: https://orcid.org/0009-0000-9465-6761
+    email: georgi@geographie.uni-kiel.de
+repository-code: "https://github.com/ClimLabTools/hef_network_analysis"
+license: MIT
+version: 1.0.0
+keywords:
+  - climate networks
+  - correlation networks
+  - ICON-LES
+  - large-eddy simulation
+  - glacier retreat
+  - Hintereisferner
+  - near-surface air temperature
+  - Python
+references:
+  - type: data
+    title: "ICON-LES near-surface air temperature at Hintereisferner (Ötztal Alps, Austria) for five glacier extents, August–September 2023"
+    authors:
+      - family-names: Georgi
+        given-names: Alexander
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.25697695
+  - type: data
+    title: "Correlation networks of near-surface air temperature for five glacier extents at Hintereisferner based on ICON-LES"
+    authors:
+      - family-names: Georgi
+        given-names: Alexander
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.25697996
+preferred-citation:
+  type: article
+  title: "Glacier retreat reorganizes near-surface temperature variability in an alpine valley: a network analysis of large-eddy simulations at Hintereisferner, Austria"
+  authors:
+    - family-names: Georgi
+      given-names: Alexander
+    - family-names: Springer
+      given-names: Malte
+    - family-names: Marwan
+      given-names: Norbert
+    - family-names: Sauter
+      given-names: Tobias
+  journal: "Weather and Climate Dynamics"
+  status: submitted

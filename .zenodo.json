@@ -1,0 +1,30 @@
+{
+  "title": "hef_network_analysis: correlation networks of near-surface air temperature over a retreating glacier",
+  "upload_type": "software",
+  "description": "<p>Python code to reproduce all results, figures and tables of Georgi et al. (submitted to Weather and Climate Dynamics) from the ICON-LES input data: preprocessing of the hourly near-surface air temperature into five 120-h windows of anomalies, construction of the correlation networks, network measures (degree, clustering coefficient, betweenness centrality), coherence footprints of four flowline stations, robustness tests (moving-block bootstrap, distance-only null model, Spearman networks), the manuscript tables, every data-derived number of the text, and the figures.</p><p>All settings are in <code>config.yaml</code>; the steps are numbered scripts in <code>scripts/</code>. The input data are available at https://doi.org/10.5281/zenodo.25697695 and the derived products at https://doi.org/10.5281/zenodo.25697996. See README.md for installation, workflow and options.</p>",
+  "creators": [
+    {
+      "name": "Georgi, Alexander",
+      "affiliation": "Department of Geography, Kiel University, Germany",
+      "orcid": "0009-0000-9465-6761"
+    }
+  ],
+  "license": "mit",
+  "language": "eng",
+  "keywords": [
+    "climate networks",
+    "correlation networks",
+    "ICON-LES",
+    "large-eddy simulation",
+    "glacier retreat",
+    "Hintereisferner",
+    "near-surface air temperature",
+    "Python"
+  ],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.25697695", "relation": "requires", "resource_type": "dataset", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.25697996", "relation": "compiles", "resource_type": "dataset", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.19603817", "relation": "references", "resource_type": "dataset", "scheme": "doi"}
+  ],
+  "notes": "Funded by a DFG-FWF WEAVE grant (DFG grant agreement no. 543257843; FWF grant DOI 10.55776/PIN1775223). Simulations used resources of the Deutsches Klimarechenzentrum (DKRZ), project 1461 (Glacier Space)."
+}
