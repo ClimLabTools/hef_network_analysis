@@ -2,7 +2,7 @@
 
 Input : data/products/indicators.csv, data/products/robustness/*.csv
 Output: tables/table1_indicators.tex   Table 1  (key indicators, bootstrap ranges)
-        tables/tableA1_spearman.tex    Table A1 (Pearson vs Spearman networks)
+        tables/tableB1_spearman.tex    Table B1 (Pearson vs Spearman networks)
 
 Usage : python scripts/05_make_tables.py
 """
@@ -50,7 +50,7 @@ def table1(cfg, exps):
     return lines + footer()
 
 
-def tableA1(cfg, exps):
+def tableB1(cfg, exps):
     rob = cfg["paths"]["products"] / "robustness"
     si = pd.read_csv(rob / "spearman_indicators.csv").set_index(["indicator", "experiment"])
     jac = pd.read_csv(rob / "spearman_jaccard.csv").groupby("experiment")["jaccard_edges"].agg(["mean", "min", "max"])
@@ -73,7 +73,7 @@ def main():
     cfg = load_config()
     exps = list(cfg["experiments"])
     out = cfg["paths"]["tables"]
-    for name, lines in [("table1_indicators.tex", table1(cfg, exps)), ("tableA1_spearman.tex", tableA1(cfg, exps))]:
+    for name, lines in [("table1_indicators.tex", table1(cfg, exps)), ("tableB1_spearman.tex", tableB1(cfg, exps))]:
         (out / name).write_text("\n".join(lines) + "\n")
         print(f"--- {name}\n" + "\n".join(lines))
 
