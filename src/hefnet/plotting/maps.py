@@ -36,10 +36,10 @@ class Domain:
         ax.set_aspect(self.aspect)
         return im
 
-    def base(self, ax, exp=None, hillshade=True, ice=True, alpha_shade=0.3, elev_range=(1500, 3700)):
+    def base(self, ax, exp=None, hillshade=True, ice=True, alpha_elev=.6, alpha_shade=0.3, elev_range=(1500, 3700)):
         """Gray elevation (dark valleys, bright summits) with hillshade, and the ice of ``exp`` as a light tint."""
         if hillshade:
-            self.show(ax, self.elev, cmap="gray", vmin=elev_range[0], vmax=elev_range[1])
+            self.show(ax, self.elev, cmap="gray", vmin=elev_range[0], vmax=elev_range[1], alpha=alpha_elev)
             self.show(ax, self.hillshade, cmap="gray", vmin=0, vmax=1, alpha=alpha_shade)
         if ice and exp is not None:
             frac = np.clip(self.ice[exp], 0, 1)

@@ -34,7 +34,7 @@ src/hefnet/            Python package
   products.py            masks, BC*, classes, elevation bands, edge persistence, footprints
   robustness.py          bootstrap, null model (Gaussian random fields), Spearman networks
   plotting/              figure style (style.py) and map layers (maps.py)
-scripts/               numbered steps 01–07 (see below)
+scripts/               numbered steps 00–07 (see below)
 data/input/            input data (record A; not in git)
 data/processed/        anomalies, networks and edge lists (created by steps 01–02; not in git)
 data/products/         derived products (record B; created by steps 03–04; not in git)
@@ -60,12 +60,15 @@ data/input/HEF_station_coords.csv
 ```
 File tags: 2030 = Current, 2040 = Exp2040, 2050 = Exp2050, 2075 = Exp2075, NO_ICE = No_Ice.
 
+Three hourly steps are missing in Current, Exp2040 and Exp2050 (model restarts; stored as NaN). `scripts/01_preprocess.py` checks that all experiments share one hourly time axis (missing steps are inserted as NaN when reading) and fills the gaps by linear interpolation in time within each window. `scripts/00_prepare_inputs.py` documents how the input files were made from the raw model output (not published).
+
 ## Workflow
 
 Run the steps in order from the repository root. Runtimes refer to a laptop; peak memory is about 2 GB.
 
 | Step | Script | Output | Runtime |
 |---|---|---|---|
+| 0 | `scripts/00_prepare_inputs.py` | input files from the raw ICON output (documentation; raw output not published) | – |
 | 1 | `scripts/01_preprocess.py` | `data/processed/anomalies_<exp>.nc`: gap-filled temperature and anomalies of the five windows | < 1 min |
 | 2 | `scripts/02_build_networks.py` | `data/processed/network_<exp>.nc` (degree, clustering, betweenness per window) and `edges_<exp>.nc` (all edges) | ~35 min (betweenness) |
 | 3 | `scripts/03_derive_products.py` | `data/products/`: static fields and masks, network measures, classes, footprints, indicators | < 1 min |

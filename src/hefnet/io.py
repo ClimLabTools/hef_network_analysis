@@ -9,10 +9,22 @@ def _input(cfg, key, **fmt):
 
 
 def read_temperature(cfg, exp):
-    """Air temperature 5 m above the surface of one experiment as an xarray.DataArray (time, lat, lon)."""
+    """Air temperature 5 m above the surface of one experiment as an xarray.DataArray (time, lat, lon).
+
+    The data are put on a complete hourly time axis: hourly steps missing from the file (model
+    restarts) are inserted as NaN and later filled by linear interpolation in time
+    (preprocessing.fill_gaps), as in the input files of Current and Exp2050.
+    """
     tag = cfg["experiments"][exp]
     with xr.open_dataset(_input(cfg, "temperature", tag=tag)) as ds:
-        return ds["t_5m"].load()
+        t = ds["t_5m"].load()
+    full = pd.date_range(t["time"].values[0], t["time"].values[-1], freq="h")
+    missing = full.difference(pd.DatetimeIndex(t["time"].values))
+    if len(missing):
+        print(f"{exp}: {len(missing)} missing hourly steps inserted as NaN: "
+              + ", ".join(f"{m:%Y-%m-%d %H:%M}" for m in missing))
+        t = t.reindex(time=full)
+    return t
 
 
 def read_extpar(cfg):

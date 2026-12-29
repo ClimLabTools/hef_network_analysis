@@ -28,14 +28,15 @@ STATION_COLORS = {"S245": "#b79fcb", "S267": "#8e63a8", "S285": "#5e2a7e", "S316
 OKABE = {"orange": "#E69F00", "skyblue": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
          "blue": "#0072B2", "vermillion": "#D55E00", "purple": "#CC79A7", "black": "#000000"}
 FOOTPRINT_COLORS = {"lost": OKABE["vermillion"], "retained": OKABE["blue"], "gained": OKABE["green"]}
-HOTSPOT_COLOR = OKABE["vermillion"]
+HOTSPOT_COLOR = OKABE["purple"]
 # network classes: high degree in blues, low degree in oranges/reds (from vik)
 CLASS_COLORS = [cmc.vik(x) for x in (0.05, 0.35, 0.65, 0.95)]
 
 CMAPS = {
-    "mean": cmc.batlow,       # window means (degree, clustering)
-    "std": cmc.lajolla,       # standard deviation over windows
+    "mean": cmc.roma,       # window means (degree, clustering)
+    "std": cmc.bilbao_r,       # standard deviation over windows
     "change": cmc.vik_r,      # all differences (No_Ice minus Current): increase blue, decrease red
+    "change_std": cmc.bam,    # change of the standard deviation (Fig. 6b, e): increase pink, decrease green
     "persistence": cmc.oslo_r,
     "elevation": cmc.grayC_r,           # map background: dark valleys, bright summits
     "topography": ListedColormap(cmc.oleron(np.linspace(0.5, 1.0, 256))),  # land part of oleron (Fig. 2)
@@ -111,6 +112,15 @@ def panel_label(ax, letter, x=0.0, y=1.0, **kw):
     """Copernicus panel label "(a)", bold, at the top left outside the axes."""
     kw = {"fontsize": PANEL_SIZE, "fontweight": "bold", "ha": "left", "va": "bottom", **kw}
     return ax.text(x, y, f"({letter})", transform=ax.transAxes, **kw)
+
+
+def cbar_ends(cb, top, bottom, extended=True):
+    """Short descriptions of the colorbar ends, above (high values) and below (low values) the bar."""
+    off = 6 if extended else 2
+    kw = dict(xycoords="axes fraction", textcoords="offset points", ha="left", fontsize=FONT_SIZE - 2,
+              fontstyle="italic", linespacing=1.1, annotation_clip=False)
+    cb.ax.annotate(top, xy=(0, 1), xytext=(0, off), va="bottom", **kw)
+    cb.ax.annotate(bottom, xy=(0, 0), xytext=(0, -off), va="top", **kw)
 
 
 def save(fig, out, name):
