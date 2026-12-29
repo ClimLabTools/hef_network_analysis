@@ -32,7 +32,7 @@ keywords:
   - Python
 references:
   - type: data
-    title: "ICON-LES near-surface air temperature at Hintereisferner (Ötztal Alps, Austria) for five glacier extents, August–September 2023"
+    title: "ICON-LES near-surface air temperature at Hintereisferner (Ötztal Alps, Austria) for five glacier extents, August–September 2023 forcing"
     authors:
       - family-names: Georgi
         given-names: Alexander

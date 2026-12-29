@@ -7,6 +7,7 @@ data/products/*
 !data/products/README.md
 zenodo/
 scripts/08_package_zenodo.py
+scripts/09_zenodo_upload.py
 *.nc
 *.h5
 *.npy
