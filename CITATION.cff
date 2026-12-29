@@ -16,6 +16,7 @@ authors:
     orcid: https://orcid.org/0009-0000-9465-6761
     email: georgi@geographie.uni-kiel.de
 repository-code: "https://github.com/ClimLabTools/hef_network_analysis"
+doi: 10.5281/zenodo.25769264
 license: MIT
 version: 1.0.0
 keywords:

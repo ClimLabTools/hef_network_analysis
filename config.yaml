@@ -72,6 +72,6 @@ metadata:
   license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
   references: "Georgi, A., Springer, M., Marwan, N., and Sauter, T.: Glacier retreat reorganizes near-surface temperature variability in an alpine valley: a network analysis of large-eddy simulations at Hintereisferner, Austria, submitted to Weather and Climate Dynamics"
   source: "ICON-LES v2024.10, 51 m, remapped (CDO remapcon) to a 100 x 100 lat/lon grid; correlation networks computed with the hef_network_analysis code"
-  doi_inputs: "10.5281/zenodo.XXXXXXX"     # fill in after reserving the DOI on Zenodo
-  doi_products: "10.5281/zenodo.XXXXXXX"
-  doi_code: "10.5281/zenodo.XXXXXXX"
+  doi_inputs: "10.5281/zenodo.25697695"     # fill in after reserving the DOI on Zenodo
+  doi_products: "10.5281/zenodo.25697996"
+  doi_code: "10.5281/zenodo.25769264"

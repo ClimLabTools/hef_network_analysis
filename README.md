@@ -11,7 +11,7 @@ The code reproduces all results of the article from the ICON-LES input data: the
 | ICON grids, external parameters and namelists of the simulations | [10.5281/zenodo.24225500](https://doi.org/10.5281/zenodo.24225500) |
 | Input data (record A) | [10.5281/zenodo.25697695](https://doi.org/10.5281/zenodo.25697695) |
 | Derived products (record B) | [10.5281/zenodo.25697996](https://doi.org/10.5281/zenodo.25697996) |
-| This code (record C) | [10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX) |
+| This code (record C) | [10.5281/zenodo.25769264](https://doi.org/10.5281/zenodo.25769264) |
 
 ## Overview
 
