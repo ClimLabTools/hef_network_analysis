@@ -25,6 +25,15 @@ def main():
 
     cfg = load_config()
     pp = cfg["preprocessing"]
+    # all experiments must share one hourly time axis, so that the windows cover the same hours
+    ref = None
+    for exp in experiments(cfg):
+        t_axis = read_temperature(cfg, exp)["time"].values
+        if ref is None:
+            ref = t_axis
+        elif not np.array_equal(t_axis, ref):
+            raise SystemExit(f"{exp}: time axis differs from {experiments(cfg)[0]} "
+                             f"({t_axis[0]}..{t_axis[-1]}, {t_axis.size} steps)")
     for exp in experiments(cfg, args.experiments):
         out = processed_file(cfg, "anomalies", exp)
         if out.exists() and not args.overwrite:
