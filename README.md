@@ -8,8 +8,8 @@ The code reproduces all results of the article from the ICON-LES input data: the
 
 | | DOI |
 |---|---|
-| Input data (record A) | [10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX) |
-| Derived products (record B) | [10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX) |
+| Input data (record A) | [10.5281/zenodo.25697695](https://doi.org/10.5281/zenodo.25697695) |
+| Derived products (record B) | [10.5281/zenodo.25697996](https://doi.org/10.5281/zenodo.25697996) |
 | This code (record C) | [10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX) |
 
 ## Overview
@@ -83,10 +83,12 @@ Instead of steps 1–4, the products can be downloaded from record B (place them
 
 ## Figures and tables of the article
 
+Figues and tables are created by steps 5–7. The figure files are in `figures/pdf/` (for the manuscript) and `figures/png/` (previews). The LaTeX tables are in `tables/`. All numbers of the text are listed in `tables/manuscript_numbers.md` and `tables/manuscript_numbers.csv`.
+
 | Article | File |
 |---|---|
 | Fig. 1 (site map) | not produced here |
-| Fig. 2 | `figures/pdf/f02_glacier_extents.pdf` |
+| Fig. 2 | `f02_glacier_extents.pdf` |
 | Fig. 3 | `f03_window_timeseries.pdf` |
 | Fig. 4 | `f04_network_measures.pdf` (schematic, synthetic example) |
 | Fig. 5 | `f05_degree_maps.pdf` |
@@ -96,9 +98,9 @@ Instead of steps 1–4, the products can be downloaded from record B (place them
 | Fig. 9 | `f09_footprints.pdf` |
 | Figs. A1–A4 | `fA1_clustering_maps.pdf`, `fA2_class_composition_icefree.pdf`, `fA3_bc_hotspots.pdf`, `fA4_station_persistence.pdf` |
 | Fig. B1 | `fB1_robustness.pdf` |
-| Table 1 | `tables/table1_indicators.tex` |
-| Table A1 | `tables/tableA1_spearman.tex` |
-| Numbers in the text | `tables/manuscript_numbers.md` |
+| Table 1 | `table1_indicators.tex` |
+| Table A1 | `tableA1_spearman.tex` |
+| Numbers in the text | `manuscript_numbers.md` |
 
 Figures are drawn at their printed width (16 cm; Fig. 4: 12 cm) with Arial (or Helvetica if all its styles can be embedded) and colormaps from the Scientific colour maps (Crameri et al., 2020, https://doi.org/10.1038/s41467-020-19160-7). Step 7 checks that every PDF embeds a single font family as TrueType and stays below 2 MB.
 
@@ -114,7 +116,7 @@ If you use this code, please cite the article and the code record (see `CITATION
 
 ## License
 
-Code: to be decided (e.g. MIT). Data records A and B: CC BY 4.0.
+Code: MIT. Data records A and B: CC BY 4.0.
 
 ## Contact
 
