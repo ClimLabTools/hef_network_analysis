@@ -22,10 +22,12 @@ from hefnet.plotting import style
 from hefnet.plotting.maps import Domain
 
 EXPS = style.EXPERIMENTS
+SHOW_CURRENT_REF = True   # test: Current glacier outline as dotted gray reference in Figs. 5 and A1
+REF_OUTLINE = dict(colors="0", linewidths=0.6, linestyles="-")
 
 
 def map_grid(nrows, ncols, width="full", cbar=True, hspace=0.08, wspace=0.04, top_pad=0.35,
-             bottom_pad=0.1, left_pad=0.4, cbar_width=0.012, cbar_pad=0.012):
+             bottom_pad=0.1, left_pad=0.4, cbar_width=0.012, cbar_pad=0.012, cbar_len=0.84):
     """Figure with a grid of equally sized map panels and (optionally) one colorbar axis per row."""
     W = style.WIDTH[width]
     right = 0.9 if cbar else 0.995
@@ -41,24 +43,27 @@ def map_grid(nrows, ncols, width="full", cbar=True, hspace=0.08, wspace=0.04, to
             x0 = left_pad + j * pw * (1 + wspace)
             axs[i, j] = fig.add_axes([x0 / W, y0 / H, pw / W, ph / H])
         if cbar:
-            caxs.append(fig.add_axes([right + cbar_pad, (y0 + 0.08 * ph) / H, cbar_width, 0.84 * ph / H]))
+            caxs.append(fig.add_axes([right + cbar_pad, (y0 + (1 - cbar_len) / 2 * ph) / H, cbar_width,
+                                      cbar_len * ph / H]))
     return fig, axs, caxs
 
 
 def fig02_glacier_extents(cfg, d):
     fig, axs, caxs = map_grid(1, 5, top_pad=0.42, bottom_pad=0.3, left_pad=0.1)
     for ax, e in zip(axs[0], EXPS):
-        im = d.show(ax, d.elev, cmap=style.CMAPS["topography"], vmin=1500, vmax=3700)
+        im = d.show(ax, d.elev, cmap=style.CMAPS["topography"], vmin=1500, vmax=3500, alpha=0.8)
         d.show(ax, d.hillshade, cmap="gray", vmin=0, vmax=1, alpha=0.3)
         d.base(ax, e, hillshade=False)
+        if e != "Current":
+            d.outline(ax, e, colors=style.OKABE["blue"], linewidths=0.5)
         d.outline(ax, "Current")
         d.station_markers(ax)
         ax.set_title(f"{e}\n{np.nansum(d.ice[e]) * d.px_area:.1f} km$^2$", linespacing=1.3)
     d.scale_bar(axs[0, 0], 2, loc=(0.06, 0.05))
     cb = fig.colorbar(im, cax=caxs[0], ticks=[1500, 2000, 2500, 3000, 3500])
     cb.set_label("Elevation (m)")
-    handles = [Line2D([], [], color="k", lw=0.6, label="Glacier outline, Current (ice fraction 0.5)"),
-               plt.Rectangle((0, 0), 1, 1, fc=style.ICE_COLOR, ec="0.6", lw=0.3, label="Glacier ice of the experiment (shading: ice fraction)"),
+    handles = [Line2D([], [], color="k", lw=0.6, label="Glacier outline of Current (reference)"),
+               plt.Rectangle((0, 0), 1, 1, fc=style.ICE_COLOR, ec=style.OKABE["blue"], lw=0.5, label="Glacier extent of experiment"),
                Line2D([], [], ls="", marker="^", ms=4.5, mfc=style.STATION_COLORS["S285"], mec="w", label="Stations")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.47, 0.0))
     return fig
@@ -66,20 +71,25 @@ def fig02_glacier_extents(cfg, d):
 
 def fig05_degree_maps(cfg, d):
     net = {e: xr.open_dataset(cfg["paths"]["products"] / f"hef_network_{e}.nc") for e in EXPS}
-    fig, axs, caxs = map_grid(2, 5, top_pad=0.3, bottom_pad=0.05)
-    specs = [("degree_mean", style.CMAPS["mean"], np.arange(0, 1201, 200), "Mean node degree $k$"),
-             ("degree_std", style.CMAPS["std"], np.arange(0, 751, 125), "Std. dev. of $k$")]
-    for i, (var, cmap, levels, label) in enumerate(specs):
+    fig, axs, caxs = map_grid(2, 5, top_pad=0.3, bottom_pad=0.05, cbar_len=0.6)
+    specs = [("degree_mean", style.CMAPS["mean"], np.arange(0, 1001, 250), r"$\overline{k}$",
+              ("highly\nconnected", "isolated")),
+             ("degree_std", style.CMAPS["std"], np.arange(0, 601, 150), r"$\sigma_k$",
+              ("highly\nvariable", "stable"))]
+    for i, (var, cmap, levels, label, ends) in enumerate(specs):
         norm = BoundaryNorm(levels, cmap.N, extend="max")
         for j, e in enumerate(EXPS):
             ax = axs[i, j]
             im = d.show(ax, net[e][var].values, cmap=cmap, norm=norm)
             d.clean(ax)
-            d.outline(ax, e, colors="k", linewidths=0.5)
+            if SHOW_CURRENT_REF:
+                d.outline(ax, "Current", **REF_OUTLINE)
+            # d.outline(ax, e, colors="white", linewidths=0.5)
             if i == 0:
                 ax.set_title(e)
         cb = fig.colorbar(im, cax=caxs[i], ticks=levels[::2])
         cb.set_label(label)
+        style.cbar_ends(cb, *ends)
         style.panel_label(axs[i, 0], "ab"[i], x=-0.2, y=1.0, va="top")
     return fig
 
@@ -100,7 +110,8 @@ def fig03_window_timeseries(cfg, d, station="S267"):
     for w in range(nw):
         t = times[w]
         for i, e in enumerate(EXPS):
-            axs[0, w].plot(t, an[e]["t_filled"].values[w, :, r, c] - 273.15, color=style.EXP_COLORS[e],
+            t_e = pd.to_datetime(an[e]["time"].values[w]).values      # each experiment with its own time stamps
+            axs[0, w].plot(t_e, an[e]["t_filled"].values[w, :, r, c] - 273.15, color=style.EXP_COLORS[e],
                            lw=0.9 if e == "Current" else 0.6, zorder=len(EXPS) - i, label=e)
         filled = an["Current"]["t_filled"].values[w, :, r, c].copy()[:, None, None]
         nd = remove_diurnal_cycle(filled)[:, 0, 0]
@@ -248,7 +259,7 @@ def elevation_boxplot(ax, data, d, mask, cmap, norm, width_m=250):
     for box, v in zip(bp["boxes"], vals):
         box.set_facecolor(cmap(norm(np.median(v))))
         box.set_linewidth(0.5)
-    ax.axvline(0, color="k", lw=0.5, zorder=0)
+    # ax.axvline(0, color="k", lw=0.5, zorder=0)
     ax.axhline(3000, color="0.5", lw=0.5, ls="--", zorder=0)
     ax.set_yticks([iv.left for iv in ivs] + [ivs[-1].right])
     ax.set_ylim(ivs[0].left, ivs[-1].right)
@@ -257,41 +268,70 @@ def elevation_boxplot(ax, data, d, mask, cmap, norm, width_m=250):
 
 
 def fig06_change_maps(cfg, d):
+    from matplotlib.lines import Line2D as _L
     net = {e: xr.open_dataset(cfg["paths"]["products"] / f"hef_network_{e}.nc") for e in ["Current", "No_Ice"]}
     diff = lambda v: net["No_Ice"][v].values - net["Current"][v].values
-    specs = [("degree_mean", r"$\Delta k$, mean", 800, "Node degree, mean"),
-             ("degree_std", r"$\Delta k$, std. dev.", 400, "Node degree, std. dev."),
-             ("clustering_mean", r"$\Delta C$, mean", 0.2, "Clustering coefficient, mean")]
+    specs = [("degree_mean", r"$\Delta\overline{k}$", 800, "Mean", ("more\nconnected", "less\nconnected"),
+              style.CMAPS["change"]),
+             ("degree_std", r"$\Delta\sigma_k$", 400, "Standard deviation", ("less\nstable", "more\nstable"),
+              style.CMAPS["change_std"]),
+             ("clustering_mean", r"$\Delta\overline{C}$", 0.2, "Mean", ("more\nclustered", "less\nclustered"),
+              style.CMAPS["change"])]
+    groups = [("Node degree", (0, 1)), ("Clustering coefficient", (2,))]
     W = style.WIDTH["full"]
-    fig = plt.figure(figsize=(W, 0.62 * W))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.12, 1], hspace=0.2, wspace=0.42,
-                          left=0.045, right=0.915, top=0.96, bottom=0.08)
-    cmap = style.CMAPS["change"]
-    for j, (var, xlabel, vmax, title) in enumerate(specs):
+    fig = plt.figure(figsize=(W, 0.6 * W))
+    # spacer column between the node-degree group and the clustering column
+    gs = fig.add_gridspec(2, 4, width_ratios=[1, 1, 0.04, 1], height_ratios=[1.15, 1], hspace=0.2, wspace=0.32,
+                          left=0.025, right=0.92, top=0.9, bottom=0.085)
+    cols = [0, 1, 3]
+    maps, cbs = [], []
+    for j, (var, label, vmax, title, ends, cmap) in enumerate(specs):
         data = diff(var)
         levels = np.linspace(-vmax, vmax, 9)
         norm = BoundaryNorm(levels, cmap.N, extend="both")
-        ax = fig.add_subplot(gs[0, j])
+        ax = fig.add_subplot(gs[0, cols[j]])
         d.base(ax, None)
         im = d.show(ax, np.where(d.glacier, data, np.nan), cmap=cmap, norm=norm)
-        d.outline(ax, "Current")
+        d.outline(ax, "Current", threshold=0.5, lw=.5)
         d.clean(ax)
-        ax.set_title(title)
-        cb = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.03, ticks=levels[::2])
-        cb.set_label(xlabel)
-        style.panel_label(ax, "abc"[j], x=-0.12, y=1.0)
-        bx = fig.add_subplot(gs[1, j])
+        ax.set_title(title, pad=5)
+        cb = fig.colorbar(im, ax=ax, shrink=0.65, pad=0.025, ticks=levels[::2])
+        cb.set_label(label)
+        style.cbar_ends(cb, *ends)
+        style.panel_label(ax, "abc"[j], x=-0.1, y=1.04, va="bottom")
+        maps.append(ax); cbs.append(cb)
+        bx = fig.add_subplot(gs[1, cols[j]])
         elevation_boxplot(bx, data, d, d.glacier, cmap, norm)
         bx.set_xlim(-vmax * 1.6, vmax * 1.6)
-        bx.set_xlabel(xlabel)
-        bx.tick_params(labelleft=False)
+        bx.set_xlabel(label)
+        bx.tick_params(left=False, labelleft=False, right=True, labelright=(j == 2))
+        bx.spines["left"].set_visible(False)
+        bx.spines["right"].set_visible(True)
         if j == 2:
-            bx.tick_params(labelright=True, right=True, left=False)
-            bx.spines["right"].set_visible(True)
-            bx.spines["left"].set_visible(False)
             bx.yaxis.set_label_position("right")
             bx.set_ylabel("Elevation band (m)")
-        style.panel_label(bx, "def"[j], x=-0.12, y=1.05)
+        style.panel_label(bx, "def"[j], x=-0.1, y=1.05)
+    # shorten each colorbar so that its end captions stay within the height of the map
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    inv = fig.transFigure.inverted()
+    for ax, cb in zip(maps, cbs):
+        p, c = ax.get_position(), cb.ax.get_position()
+        ys = [inv.transform(t.get_window_extent(r))[:, 1] for t in cb.ax.texts]
+        d_top = max(y[1] for y in ys) - c.y1
+        d_bot = c.y0 - min(y[0] for y in ys)
+        cb.ax.set_position([c.x0, p.y0 + d_bot, c.width, p.height - d_top - d_bot])
+    # group headings with a line, and a vertical separator between the groups
+    y_top = max(ax.get_position().y1 for ax in maps)
+    y_line = y_top + 0.055
+    for name, idx in groups:
+        x0 = maps[idx[0]].get_position().x0
+        x1 = cbs[idx[-1]].ax.get_position().x1 + 0.03
+        fig.add_artist(_L([x0, x1], [y_line, y_line], transform=fig.transFigure, color="0.3", lw=0.6))
+        fig.text((x0 + x1) / 2, y_line + 0.01, name, ha="center", va="bottom", fontsize=style.FONT_SIZE + 0.5)
+    _, _, lefts, rights = gs.get_grid_positions(fig)
+    x_sep = (lefts[2] + rights[2]) / 2 + 0.01
+    fig.add_artist(_L([x_sep, x_sep], [0.02, y_line + 0.035], transform=fig.transFigure, color="0.6", lw=0.5))
     return fig
 
 
@@ -324,8 +364,14 @@ def _class_composition(cfg, mask, width="full"):
         ax.set_xticks(np.arange(len(EXPS)), EXPS, rotation=60, ha="right", rotation_mode="anchor",
                       fontsize=style.FONT_SIZE - (1.5 if nb > 5 else 1))
         ax.set_ylim(0, 100)
-        ax.spines["left"].set_visible(ax is np.atleast_1d(axs)[0])
+        first = ax is np.atleast_1d(axs)[0]
+        ax.spines["left"].set_visible(first)
         ax.tick_params(axis="x", length=0)
+        ax.set_yticks(np.arange(0, 101, 20))
+        ax.grid(axis="y", color="0.8", lw=0.5, zorder=0)
+        ax.set_axisbelow(True)
+        if not first:
+            ax.tick_params(axis="y", length=0)
     np.atleast_1d(axs)[0].set_ylabel("Share of grid points (%)")
     h, lab = np.atleast_1d(axs)[0].get_legend_handles_labels()
     fig.legend(h, lab, loc="lower center", ncol=4, bbox_to_anchor=(0.53, 0.0), handlelength=1.0)
@@ -342,16 +388,19 @@ def figA2_class_composition_icefree(cfg, d):
 
 def figA1_clustering_maps(cfg, d):
     net = {e: xr.open_dataset(cfg["paths"]["products"] / f"hef_network_{e}.nc") for e in EXPS}
-    fig, axs, caxs = map_grid(1, 5, top_pad=0.3, bottom_pad=0.05, left_pad=0.1)
+    fig, axs, caxs = map_grid(1, 5, top_pad=0.3, bottom_pad=0.05, left_pad=0.1, cbar_len=0.6)
     levels = np.arange(0.4, 0.91, 0.1)
     norm = BoundaryNorm(levels, style.CMAPS["mean"].N, extend="both")
     for ax, e in zip(axs[0], EXPS):
         im = d.show(ax, net[e]["clustering_mean"].values, cmap=style.CMAPS["mean"], norm=norm)
         d.clean(ax)
-        d.outline(ax, e, colors="k", linewidths=0.5)
+        if SHOW_CURRENT_REF:
+            d.outline(ax, "Current", **REF_OUTLINE)
+        # d.outline(ax, e, colors="k", linewidths=0.5)
         ax.set_title(e)
     cb = fig.colorbar(im, cax=caxs[0], ticks=levels)
-    cb.set_label("Mean clustering\ncoefficient $C$")
+    cb.set_label(r"$\overline{C}$")
+    style.cbar_ends(cb, "strongly\nclustered", "weakly\nclustered")
     return fig
 
 
@@ -398,9 +447,9 @@ def fig08_bc_change(cfg, d):
     _hotspot_layer(a, d, hot["Current"])
     d.outline(a, "Current")
     _termini(a, cfg, d)
-    d.station_markers(a, ["S245"])
+    #d.station_markers(a, ["S245"])
     a.set_title("Current, hotspots")
-    style.panel_label(a, "a")
+    style.panel_label(a, "a", y=1.01)
     d.base(b, None)
     bounds = [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2]
     cm_ = style.CMAPS["change"]
@@ -413,16 +462,17 @@ def fig08_bc_change(cfg, d):
     d.outline(b, "Current")
     _termini(b, cfg, d)
     b.set_title("No_Ice − Current, change of mean $BC^{*}$")
-    style.panel_label(b, "b")
+    style.panel_label(b, "b", y=1.01)
     pos = b.get_position()
-    cax = fig.add_axes([pos.x1 + 0.012, pos.y0 + 0.08 * pos.height, 0.015, 0.84 * pos.height])
+    cax = fig.add_axes([pos.x1 + 0.012, pos.y0 + 0.17 * pos.height, 0.015, 0.66 * pos.height])
     cb = fig.colorbar(im, cax=cax, ticks=bounds, extend="both")
     cb.set_label(r"$\Delta BC^{*}$")
+    style.cbar_ends(cb, "stronger\nbridge", "weaker\nbridge")
     handles = [Patch(fc=style.HOTSPOT_COLOR, label=r"top 5 % $BC^{*}$"),
                Line2D([], [], c="k", lw=0.6, label="Glacier, Current"),
                Line2D([], [], c="k", ls="--", lw=0.8, label="Terminus Hintereisferner"),
-               Line2D([], [], c="k", ls=":", lw=0.8, label="Terminus Kesselwandferner"),
-               Line2D([], [], ls="", marker="^", ms=4.5, mfc=style.STATION_COLORS["S245"], mec="w", label="S245")]
+               Line2D([], [], c="k", ls=":", lw=0.8, label="Terminus Kesselwandferner")]
+               #Line2D([], [], ls="", marker="^", ms=4.5, mfc=style.STATION_COLORS["S245"], mec="w", label="S245")]
     fig.legend(handles=handles, loc="lower center", ncol=5, bbox_to_anchor=(0.5, 0.0), columnspacing=1.0)
     return fig
 
@@ -438,7 +488,7 @@ def figA3_bc_hotspots(cfg, d):
             d.outline(ax, e, colors=style.OKABE["blue"], linewidths=0.5)
         _termini(ax, cfg, d)
         ax.set_title(e)
-        style.panel_label(ax, letter)
+        style.panel_label(ax, letter, y=1.02)
     handles = [Patch(fc=style.HOTSPOT_COLOR, label=r"top 5 % $BC^{*}$"),
                Line2D([], [], c="k", lw=0.6, label="Glacier, Current"),
                Patch(fc=style.ICE_COLOR, ec=style.OKABE["blue"], lw=0.5, label="Glacier, experiment"),
@@ -450,7 +500,7 @@ def figA3_bc_hotspots(cfg, d):
 
 def figA4_station_persistence(cfg, d):
     net = {e: xr.open_dataset(cfg["paths"]["products"] / f"hef_network_{e}.nc") for e in EXPS}
-    fig, axs, caxs = map_grid(4, 5, top_pad=0.2, bottom_pad=0.05, left_pad=0.3, cbar=True, hspace=0.06)
+    fig, axs, _ = map_grid(4, 5, top_pad=0.2, bottom_pad=0.3, left_pad=0.3, cbar=False, hspace=0.06)
     levels = [0.3, 0.5, 0.7, 0.9, 1.1]
     cmap = ListedColormap(style.CMAPS["persistence"](np.linspace(0.25, 0.8, 4)))
     norm = BoundaryNorm(levels, cmap.N)
@@ -466,17 +516,19 @@ def figA4_station_persistence(cfg, d):
                 ax.set_title(e)
             if j == 0:
                 ax.text(-0.06, 0.5, s_, transform=ax.transAxes, rotation=90, ha="right", va="center")
-        if i in (1, 2):
-            caxs[i].remove()
-    for k in (0, 3):
-        caxs[k].remove()
-    pos_top, pos_bot = axs[1, -1].get_position(), axs[2, -1].get_position()
-    cax = fig.add_axes([caxs[1].get_position().x0, pos_bot.y0 + 0.3 * pos_bot.height, caxs[1].get_position().width,
-                        pos_top.y1 - pos_bot.y0 - 0.6 * pos_bot.height])
-    cb = fig.colorbar(im, cax=cax)
-    cb.set_ticks([0.4, 0.6, 0.8, 1.0])
+    # horizontal colorbar under the panels, class values written inside the bins
+    W, H = fig.get_size_inches()
+    x0, x1 = axs[-1, 0].get_position().x0, axs[-1, -1].get_position().x1
+    cw, ch = 0.3, 0.13 / H
+    cax = fig.add_axes([(x0 + x1) / 2 - cw / 2 + 0.06, 0.07 / H, cw, ch])
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal")
+    cb.set_ticks([])
     cb.minorticks_off()
-    cb.set_label("Edge persistence $P$")
+    cb.outline.set_linewidth(0.5)
+    for k, v in enumerate([0.4, 0.6, 0.8, 1.0]):
+        cax.text(v, 0.5, f"{v:.1f}", ha="center", va="center", fontsize=style.FONT_SIZE - 1,
+                 color="w" if k >= 2 else "k", transform=cax.get_xaxis_transform())
+    cax.text(-0.02, 0.5, "Edge persistence $P$", ha="right", va="center", transform=cax.transAxes)
     return fig
 
 
@@ -489,22 +541,24 @@ def fig09_footprints(cfg, d):
     nq = nf[nf.indicator.str.startswith("footprint")].groupby(["experiment", "indicator"]).value.quantile([.025, .975]).unstack()
     ch = pd.read_csv(rob / "bootstrap_changes.csv").set_index(["from", "to", "indicator"])["robust"]
     W = style.WIDTH["full"]
-    fig = plt.figure(figsize=(W, 0.66 * W))
-    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.1], hspace=0.3, wspace=0.06,
+    fig = plt.figure(figsize=(W, 0.67 * W))
+    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.1], hspace=0.36, wspace=0.06,
                           left=0.07, right=0.995, top=0.95, bottom=0.07)
+    maps = []
     cmap = ListedColormap([style.FOOTPRINT_COLORS[k] for k in ("lost", "retained", "gained")])
     for j, s_ in enumerate(d.stations):
         ax = fig.add_subplot(gs[0, j])
+        maps.append(ax)
         cur = net["Current"]["footprint"].sel(station=s_).values.astype(bool)
         fin = net["No_Ice"]["footprint"].sel(station=s_).values.astype(bool)
         cls = np.full(cur.shape, np.nan)
         cls[cur & ~fin], cls[cur & fin], cls[~cur & fin] = 0, 1, 2
-        d.base(ax, "Current")
+        d.base(ax, None)
         d.show(ax, cls, cmap=cmap, vmin=-0.5, vmax=2.5, zorder=5)
         d.outline(ax, "Current", linewidths=0.4)
         d.station_markers(ax, [s_], size=5)
         ax.set_title(f"{s_}, {d.station_elev[s_]:.0f} m", color=style.STATION_COLORS[s_] if s_ != "S245" else "0.35")
-        style.panel_label(ax, "abcd"[j])
+        style.panel_label(ax, "abcd"[j], y=1.02)
         if j == 0:
             d.scale_bar(ax, 2, loc=(0.06, 0.05))
     gsb = gs[1, :].subgridspec(1, 2, width_ratios=[2.6, 1], wspace=0.22)
@@ -538,8 +592,15 @@ def fig09_footprints(cfg, d):
     ax.grid(axis="y")
     style.panel_label(ax, "e", y=1.02)
     lax = fig.add_subplot(gsb[1]); lax.axis("off")
-    h1 = [Patch(fc=style.FOOTPRINT_COLORS[k], label=k.capitalize()) for k in ("lost", "retained", "gained")] + \
-         [Patch(fc=style.ICE_COLOR, ec="#8aaed1", lw=0.5, label="Glacier")]
+    # legend of the footprint maps (a-d): one row directly under the maps
+    h1 = [Patch(fc=style.FOOTPRINT_COLORS[k], label=f"Footprint {k}") for k in ("lost", "retained", "gained")] + \
+         [Line2D([], [], c="k", lw=0.6, label="Glacier outline, Current")]
+    for m in maps:
+        m.apply_aspect()
+    x0, x1 = maps[0].get_position().x0, maps[-1].get_position().x1
+    y0 = min(m.get_position().y0 for m in maps)
+    fig.legend(handles=h1, loc="upper center", bbox_to_anchor=((x0 + x1) / 2, y0 - 0.012), ncol=4,
+               borderaxespad=0, handlelength=1.4, columnspacing=1.5)
     h2 = [Line2D([], [], color=style.STATION_COLORS[s_], lw=1.2, label=s_) for s_ in d.stations]
     h3 = [Line2D([], [], ls="", marker="o", ms=4.5, mfc="0.3", mec="0.3", label="Ice-covered"),
           Line2D([], [], ls="", marker="o", ms=4.5, mfc="w", mec="0.3", label="Ice-free")]
@@ -548,9 +609,14 @@ def fig09_footprints(cfg, d):
           Line2D([], [], color="0.3", lw=1.2, ls=(0, (2.5, 1.5)), label="Within noise level")]
     kw = dict(alignment="left", borderaxespad=0, handlelength=1.4, labelspacing=0.3, columnspacing=1.0,
               loc="upper left")
-    for handles, title, y, ncol in [(h1, "Footprints (a–d)", 1.06, 2), (h2, "Station", 0.74, 2),
-                                    (h3, "Station surface", 0.47, 2), (h4, "Robustness", 0.22, 1)]:
-        lax.add_artist(lax.legend(handles=handles, title=title, bbox_to_anchor=(0.0, y), ncol=ncol, **kw))
+    # legends of panel e, stacked from the top of its y axis downwards
+    y, gap = 1.0, 0.06
+    r = fig.canvas.get_renderer()
+    for handles, title, ncol in [(h2, "Station", 2), (h3, "Station surface", 2), (h4, "Robustness", 1)]:
+        leg = lax.legend(handles=handles, title=title, bbox_to_anchor=(0.0, y), ncol=ncol, **kw)
+        lax.add_artist(leg)
+        bb = leg.get_window_extent(r).transformed(lax.transAxes.inverted())
+        y = bb.y0 - gap
     return fig
 
 
